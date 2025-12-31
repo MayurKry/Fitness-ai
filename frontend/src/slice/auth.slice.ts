@@ -20,9 +20,9 @@ export const register = createAsyncThunk<
     console.log("response", response);
     const { accessToken, refreshToken, user } = response.data.data;
 
-    TokenStorage.setAccessToken(accessToken);
-    TokenStorage.setRefreshToken(refreshToken);
-    TokenStorage.setUser(user);
+    // TokenStorage.setAccessToken(accessToken);
+    // TokenStorage.setRefreshToken(refreshToken);
+    // TokenStorage.setUser(user);
 
     return { accessToken, refreshToken, user };
   } catch (error: any) {
@@ -67,7 +67,7 @@ export const refreshTokens = createAsyncThunk<
     if (!refreshToken) throw new Error("No refresh token available");
 
     const response = await axiosInstance.post<LoginResponse>(
-      "/auth/refresh-token",
+      "/auth/refresh",
       { refreshToken }
     );
 
@@ -87,8 +87,17 @@ export const refreshTokens = createAsyncThunk<
 });
 
 export const logout = createAsyncThunk("auth/logout", async () => {
-  TokenStorage.clearTokens();
-  return true;
+  try {
+    const refreshToken = TokenStorage.getRefreshToken();
+    if (refreshToken) {
+      await axiosInstance.post("/auth/logout", { refreshToken });
+    }
+    TokenStorage.clearTokens();
+    return true;
+  } catch (error: any) {
+    TokenStorage.clearTokens();
+    return true; // Still return true to clear frontend even if backend fails
+  }
 });
 
 
@@ -112,18 +121,19 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-    
+
       .addCase(register.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
 
-      .addCase(register.fulfilled, (state, action: PayloadAction<LoginResponse>) => {
+      .addCase(register.fulfilled, (state) => {
         state.loading = false;
-        state.user = action.payload.user;
-        state.accessToken = action.payload.accessToken;
-        state.refreshToken = action.payload.refreshToken;
-        state.isAuthenticated = true;
+        // Do not auto-login after register
+        // state.user = action.payload.user;
+        // state.accessToken = action.payload.accessToken;
+        // state.refreshToken = action.payload.refreshToken;
+        // state.isAuthenticated = true;
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;

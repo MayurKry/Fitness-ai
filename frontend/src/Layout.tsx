@@ -8,6 +8,8 @@ import {
 import { Outlet, useLocation } from "react-router-dom";
 import { routes } from "./data/sidebarData";
 
+import { ThemeSwitcher } from "./components/ThemeSwitcher";
+
 export default function Layout() {
   const location = useLocation();
   const currentRoute = routes.find((r) => r.url === location.pathname);
@@ -24,9 +26,12 @@ export default function Layout() {
           <h1>
             {currentRoute ? currentRoute.title : ""}
           </h1>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeSwitcher />
+          </div>
         </header>
         <div className="flex flex-1 flex-col overflow-y-auto p-5">
-          <Outlet/>
+          <Outlet />
         </div>
       </SidebarInset>
     </SidebarProvider>

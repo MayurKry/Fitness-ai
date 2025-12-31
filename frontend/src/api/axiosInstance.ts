@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { TokenStorage } from "./tokenStorage";
 import type { ApiError, RefreshResponse } from "@/types/api.types";
 
-const BASE_URL = import.meta.env.VITE_API_URL as string;
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/v1";
 
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -42,7 +42,7 @@ axiosInstance.interceptors.request.use(
     }
 
     //  Safely add userId to request
-    if (user && typeof user["id"] === "number") {
+    if (user && (typeof user["id"] === "number" || typeof user["id"] === "string")) {
       const userId = user["id"];
       const method = config.method?.toLowerCase();
 
@@ -65,7 +65,7 @@ axiosInstance.interceptors.response.use(
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
     if (
-      error.response?.data?.message === "jwt expired" &&
+      (error.response?.data?.message === "jwt expired" || error.response?.data?.message === "Invalid or expired token") &&
       !originalRequest._retry
     ) {
       if (isRefreshing) {
@@ -86,7 +86,7 @@ axiosInstance.interceptors.response.use(
         if (!refreshToken) throw new Error("No refresh token available");
 
         const response = await axios.post<RefreshResponse>(
-          `${BASE_URL}/auth/refresh-token`,
+          `${BASE_URL}/auth/refresh`,
           { refreshToken }
         );
 

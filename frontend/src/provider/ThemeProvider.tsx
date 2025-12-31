@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import type {ReactNode} from 'react';
+import type { ReactNode } from 'react';
 
 // 1️ Define the shape of the context
 interface ThemeContextType {
@@ -17,12 +17,16 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 // 4️ ThemeProvider component
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const savedTheme = localStorage.getItem("theme");
+    return (savedTheme as "light" | "dark") || "light";
+  });
 
   useEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);
+    localStorage.setItem("theme", theme);
   }, [theme]);
 
   return (

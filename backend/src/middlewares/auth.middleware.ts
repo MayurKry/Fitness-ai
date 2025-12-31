@@ -12,7 +12,10 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
     const decoded = jwt.verify(token, config.ACCESS_SECRET!);
     (req as any).user = decoded;
     next();
-  } catch {
+  } catch (error: any) {
+    if (error.name === "TokenExpiredError") {
+      return res.status(403).json({ message: "jwt expired" });
+    }
     return res.status(403).json({ message: "Invalid or expired token" });
   }
 };

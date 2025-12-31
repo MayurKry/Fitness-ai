@@ -11,30 +11,35 @@ import {
 } from "@/components/ui/sidebar";
 import { Link, useLocation } from "react-router-dom";
 import { routes } from "@/data/sidebarData";
-import logo from "../assets/images/JanshoAI-text-removebg-preview.png";
 import { Separator } from "./ui/separator";
 import { NavUser } from "./NavUser";
 import { useAppSelector } from "@/slice/hook";
+import { Zap } from "lucide-react";
 
 export function AppSidebar({ ...props }) {
   const user = useAppSelector((state) => state.auth.user);
 
   const location = useLocation();
 
-  if(!user) return null;
+  if (!user) return null;
 
   const filteredRoutes = routes.filter((route) =>
     route.allowedRoles.includes(user.role)
   );
   return (
     <Sidebar {...props} className="">
-      <div className="h-full bg-white text-black flex flex-col">
+      <div className="h-full bg-sidebar text-sidebar-foreground flex flex-col">
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild>
-                <Link to="/" className="flex justify-center">
-                  <img src={logo} alt="logo" className="size-38 " />
+                <Link to="/" className="flex items-center gap-3 px-2">
+                  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <Zap className="size-4" />
+                  </div>
+                  <div className="flex flex-col gap-0.5 leading-none">
+                    <span className="font-semibold text-lg">Fitness AI</span>
+                  </div>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -53,11 +58,10 @@ export function AppSidebar({ ...props }) {
                   >
                     <Link
                       to={item.url}
-                      className={`font-medium transition-colors ${
-                        location.pathname === item.url
+                      className={`font-medium transition-colors ${location.pathname === item.url
                           ? "bg-gray-300 text-black"
                           : "text-black hover:text-gray"
-                      }`}
+                        }`}
                     >
                       {item.title}
                     </Link>
